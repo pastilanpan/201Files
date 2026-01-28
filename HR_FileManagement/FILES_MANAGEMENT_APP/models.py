@@ -1,0 +1,55 @@
+from django.db import models
+
+# Create your models here.
+class Department(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.name
+
+class Employee(models.Model):
+    # Choices para sa Dropdown
+    GENDER_CHOICES = [('M', 'Male'), ('F', 'Female')]
+    STATUS_CHOICES = [
+        ('Active', 'Active'),
+        ('Probationary', 'Probationary'),
+        ('Resigned', 'Resigned'),
+        ('Terminated', 'Terminated'),
+    ]
+
+    # --- Basic Information ---
+    employee_id = models.CharField(max_length=20, unique=True, verbose_name="Employee ID")
+    photo = models.ImageField(upload_to='photos/', null=True, blank=True)
+    first_name = models.CharField(max_length=100)
+    middle_name = models.CharField(max_length=100, blank=True)
+    last_name = models.CharField(max_length=100)
+    
+    # --- Contact Info ---
+    email = models.EmailField(unique=True)
+    contact_number = models.CharField(max_length=20)
+    address = models.TextField()
+
+    # --- Personal Info ---
+    birth_date = models.DateField()
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
+    civil_status = models.CharField(max_length=20, default="Single")
+
+    # --- Employment Info ---
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True)
+    position = models.CharField(max_length=100)
+    date_hired = models.DateField()
+    employment_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Probationary')
+
+    def __str__(self):
+        return f"{self.last_name}, {self.first_name}"
+
+class EmployeeDocument(models.Model):
+    """Dito i-uupload ang mga 201 files gaya ng Resume, NBI, etc."""
+    employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='documents')
+    document_name = models.CharField(max_length=100) # Halimbawa: "Birth Certificate"
+    file = models.FileField(upload_to='201_files/')
+    date_uploaded = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.document_name} - {self.employee.last_name}"
