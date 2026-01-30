@@ -153,10 +153,27 @@ h3{
    
 }
 
+/* BACKGROUND PARA SA LOGIN PAGE LANG */
+body.login {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+     url('../build.jpg') ; /* Siguraduhin na tama ang path */
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    opacity: 0.88;
+    height: auto;
 
+}
+
+
+/* Ayusin ang kulay ng text sa login para mabasa */
+.login #header, .login .submit-row input {
+    border-radius: 4px;
+}
         /* --- 1. GLOBAL RESET & LAYOUT --- */
         *{ box-sizing: border-box; 
-      
+        
         }
     
         #content {
@@ -316,4 +333,8 @@ a.button.cancel-link {
 
 #searchbar {
     padding: 12px !important;
+}
+
+.closelink {
+    padding-bottom: 28px !important;
 }

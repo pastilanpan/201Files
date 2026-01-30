@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+    <!-- This is your custom p tag -->
+    <p>You have been logged out successfully!</p>
+    <!-- Use admin:login to avoid the NoReverseMatch error -->
+    <p><a href="{% url 'admin:login' %}">Click here to log in again</a></p>
+{% endblock %}
