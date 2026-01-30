@@ -1,43 +1,15 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from .models import Employee, Department, EmployeeDocument
+from django.contrib.auth.models import Group
 
-import csv
-import openpyxl
 from openpyxl.utils import get_column_letter
 from openpyxl.styles import Font
 from django.http import HttpResponse
 from django.template.loader import get_template
 from xhtml2pdf import pisa
 from openpyxl import Workbook
-
 # --- Export to Excel Function ---
-# def export_employees_excel(modeladmin, request, queryset):
-#     response = HttpResponse(content_type='application/ms-excel')
-#     response['Content-Disposition'] = 'attachment; filename="Employee_Records.xlsx"'
-
-#     wb = Workbook()
-#     ws = wb.active
-#     ws.title = "Employees"
-
-#     # Header columns
-#     columns = ['Employee ID', 'Full Name', 'Department', 'Position', 'Status', 'Date Hired']
-#     ws.append(columns)
-
-#     # Data rows
-#     for obj in queryset:
-#         ws.append([
-#             obj.employee_id,
-#             f"{obj.first_name} {obj.last_name}",
-#             str(obj.department),
-#             obj.position,
-#             obj.employment_status,
-#             obj.date_hired.strftime('%Y-%m-%d')
-#         ])
-
-#     wb.save(response)
-#     return response
-
 def export_employees_excel(modeladmin, request, queryset):
     response = HttpResponse(content_type='application/ms-excel')
     response['Content-Disposition'] = 'attachment; filename="Employee_Records.xlsx"'
@@ -75,7 +47,7 @@ def export_employees_pdf(modeladmin, request, queryset):
     response = HttpResponse(content_type='application/pdf')
     response['Content-Disposition'] = 'attachment; filename="Employee_Summary.pdf"'
     
-    # Gagawa tayo ng simpleng HTML structure para sa PDF
+    # HTML structure para sa PDF
     template_path = 'admin/employee_pdf_template.html'
     context = {'employees': queryset}
     
@@ -106,7 +78,7 @@ class EmployeeAdmin(admin.ModelAdmin):
     # Anong columns ang makikita sa listahan
     list_display = ('show_photo', 'employee_id', 'full_name', 'department', 'position', 'employment_status')
     list_filter = ('employment_status', 'department', 'date_hired')
-    search_fields = ('first_name', 'last_name', 'employee_id', 'department__name')
+    search_fields = ('first_name', 'last_name', 'employee_id', 'department__name', 'employment_status', 'position')
     actions = [export_employees_excel, export_employees_pdf]
 
     # Paano i-grupo ang mga input fields sa loob
@@ -133,8 +105,9 @@ class EmployeeAdmin(admin.ModelAdmin):
         if obj.photo:
             return format_html('<img src="{}" width="50" height="50" style="border-radius:50%;" />', obj.photo.url)
         return "No Photo"
-    show_photo.short_description = 'Avatar'
+    show_photo.short_description = 'Photo'
 
 
 admin.site.register(Department)     
 admin.site.site_url = None
+admin.site.unregister(Group)

@@ -12,7 +12,7 @@ class Employee(models.Model):
     # Choices para sa Dropdown
     GENDER_CHOICES = [('M', 'Male'), ('F', 'Female')]
     STATUS_CHOICES = [
-        ('Active', 'Active'),
+        ('Regular', 'Regular'),
         ('Probationary', 'Probationary'),
         ('Resigned', 'Resigned'),
         ('Terminated', 'Terminated'),
@@ -26,7 +26,7 @@ class Employee(models.Model):
     last_name = models.CharField(max_length=100)
     
     # --- Contact Info ---
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, null=True, blank=True)
     contact_number = models.CharField(max_length=20)
     address = models.TextField()
 
@@ -50,6 +50,8 @@ class EmployeeDocument(models.Model):
     document_name = models.CharField(max_length=100) # Halimbawa: "Birth Certificate"
     file = models.FileField(upload_to='201_files/')
     date_uploaded = models.DateTimeField(auto_now_add=True)
-
     def __str__(self):
-        return f"{self.document_name} - {self.employee.last_name}"
+        return self.document_name
+    class Meta:
+        verbose_name = "Employee Document"
+        verbose_name_plural = "Employee Documents"
