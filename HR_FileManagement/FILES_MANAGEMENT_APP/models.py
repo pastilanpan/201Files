@@ -6,7 +6,7 @@ class Department(models.Model):
     description = models.TextField(blank=True)
 
     def __str__(self):
-        return self.name
+        return self.name or "Department"
 
 class Employee(models.Model):
     # Choices para sa Dropdown
@@ -20,7 +20,7 @@ class Employee(models.Model):
 
     # --- Basic Information ---
     employee_id = models.CharField(max_length=20, unique=True, verbose_name="Employee ID")
-    photo = models.ImageField(upload_to='photos/', null=True, blank=True)
+    photo = models.ImageField(upload_to='photos/', null=True, blank=True, help_text="Upload a recent photo of the employee prefer 2x2 size.")
     first_name = models.CharField(max_length=100)
     middle_name = models.CharField(max_length=100, blank=True)
     last_name = models.CharField(max_length=100)
@@ -42,16 +42,16 @@ class Employee(models.Model):
     employment_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Probationary')
 
     def __str__(self):
-        return f"{self.last_name}, {self.first_name}"
-
+        return f"{self.last_name}, {self.first_name}".strip() or "Employee"
+    
 class EmployeeDocument(models.Model):
     """Dito i-uupload ang mga 201 files gaya ng Resume, NBI, etc."""
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='documents')
-    document_name = models.CharField(max_length=100) # Halimbawa: "Birth Certificate"
-    file = models.FileField(upload_to='201_files/')
+    document_name = models.CharField(max_length=100, null=True, blank=True, help_text="Input the name of the document here") # Halimbawa: "Birth Certificate"
+    file = models.FileField(upload_to='201_files/', help_text="Upload the document file (PDF, DOCX, EXCEL, OR IMAGE) here")
     date_uploaded = models.DateTimeField(auto_now_add=True)
     def __str__(self):
-        return self.document_name
+        return self.document_name or "Document"
     class Meta:
         verbose_name = "Employee Document"
         verbose_name_plural = "Employee Documents"
