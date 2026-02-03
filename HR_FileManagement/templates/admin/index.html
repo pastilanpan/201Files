@@ -24,7 +24,7 @@
         <div class="dashboard-cards">
             
             <!-- 1. TOTAL EMPLOYEES (Dadalhin sa main list) -->
-            <a href="/admin/FILES_MANAGEMENT_APP/employee/" class="card-link">
+            <a href="/FILES_MANAGEMENT_APP/employee/" class="card-link">
                 <div class="card" style="background: linear-gradient(135deg, #2c3e50, #4ca1af);">
                     <h3>Total Employees</h3>
                     <p>{{ total_employees }}</p>
@@ -33,7 +33,7 @@
             </a>
 
             <!-- 2. ACTIVE RECORDS (May Filter na ?employment_status__exact=Active) -->
-            <a href="/admin/FILES_MANAGEMENT_APP/employee/?employment_status__exact=Regular" class="card-link">
+            <a href="/FILES_MANAGEMENT_APP/employee/?employment_status__exact=Regular" class="card-link">
                 <div class="card" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
                     <h3>Active Records</h3>
                     <p>{{ active_employees }}</p>
@@ -50,7 +50,7 @@
                 </div>
             </a> -->
             <!-- 3. SYSTEM USERS (Dadalhin sa Auth User list) -->
-            <a href="/admin/auth/user/" class="card-link">
+            <a href="/auth/user/" class="card-link">
                 <div class="card" style="background: linear-gradient(135deg, #d4d117, #ecd503);">
                     <h3>System Users</h3>
                     <p>{{ total_users }}</p>
@@ -62,7 +62,7 @@
 
 
             <!-- 4. DEPARTMENTS (Dadalhin sa Department list) -->
-            <a href="/admin/FILES_MANAGEMENT_APP/department/" class="card-link">
+            <a href="/FILES_MANAGEMENT_APP/department/" class="card-link">
                 <div class="card" style="background: linear-gradient(135deg, #2629e6, #5c7cc2);">
                     <h3>Departments</h3>
                     <p>{{ total_departments }}</p>
