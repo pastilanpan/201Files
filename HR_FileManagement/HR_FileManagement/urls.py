@@ -1,18 +1,40 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
 from django.conf import settings
 from django.conf.urls.static import static
+from FILES_MANAGEMENT_APP import views
 
 urlpatterns = [
+    # Ilagay ang protected serve sa itaas o bago ang kahit anong static helper
+    re_path(r'^media/(?P<path>.*)$', views.protected_serve, name='protected_serve'),
+    path('', admin.site.urls), # Admin site
 ]
 
+# Panatilihin lang ang STATIC (para sa CSS/JS), pero TANGGALIN ang MEDIA
 if settings.DEBUG:
-        urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-        urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    # HUWAG mag-add ng static(settings.MEDIA_URL) dito!
+
+# from django.contrib import admin
+# from django.urls import include, path, re_path
+# from django.conf import settings
+# from django.conf.urls.static import static
+# from FILES_MANAGEMENT_APP import views
+
+
+# urlpatterns = [
+        
+# ]
+
+# if settings.DEBUG:
+#         urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+#         urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# urlpatterns += [
+#     re_path(r'^media/(?P<path>.*)$', views.protected_serve, name='protected_serve'),    
+#     path('', admin.site.urls),
+   
+# ]
 
 # if settings.DEBUG:
 #     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-urlpatterns += [
-    path('', admin.site.urls),
-]

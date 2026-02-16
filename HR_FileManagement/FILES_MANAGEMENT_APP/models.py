@@ -1,12 +1,17 @@
 from django.db import models
+from encrypted_model_fields.fields import EncryptedCharField, EncryptedTextField, EncryptedDateField
+from cryptography.fernet import Fernet
+from django.conf import settings
+from django.core.files.base import ContentFile
+import os
 
 # Create your models here.
-class Department(models.Model):
+class Unit(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
 
     def __str__(self):
-        return self.name or "Department"
+        return self.name or "Unit"
 
 class Employee(models.Model):
     # Choices para sa Dropdown
@@ -19,7 +24,7 @@ class Employee(models.Model):
     ]
 
     # --- Basic Information ---
-    employee_id = models.CharField(max_length=20, unique=True, verbose_name="Employee ID")
+    employee_id = models.CharField(max_length=20, null=False, blank=False, verbose_name="Employee ID")
     photo = models.ImageField(upload_to='photos/', null=True, blank=True, help_text="Upload a recent photo of the employee prefer 2x2 size.")
     first_name = models.CharField(max_length=100)
     middle_name = models.CharField(max_length=100, blank=True)
@@ -27,16 +32,16 @@ class Employee(models.Model):
     
     # --- Contact Info ---
     email = models.EmailField(unique=True, null=True, blank=True)
-    contact_number = models.CharField(max_length=20)
-    address = models.TextField()
+    contact_number = EncryptedCharField(max_length=20)
+    address = EncryptedTextField()
 
     # --- Personal Info ---
-    birth_date = models.DateField()
+    birth_date = EncryptedDateField()
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
-    civil_status = models.CharField(max_length=20, default="Single")
+    civil_status = EncryptedCharField(max_length=20, default="Single")
 
     # --- Employment Info ---
-    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True)
+    unit = models.ForeignKey(Unit, on_delete=models.SET_NULL, null=True)
     position = models.CharField(max_length=100)
     date_hired = models.DateField()
     employment_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Probationary')
@@ -51,7 +56,7 @@ class EmployeeDocument(models.Model):
     file = models.FileField(upload_to='201_files/', help_text="Upload the document file (PDF, DOCX, EXCEL, OR IMAGE) here")
     date_uploaded = models.DateTimeField(auto_now_add=True)
     def __str__(self):
-        return self.document_name or "Document"
+            return self.document_name or "Document"
     class Meta:
-        verbose_name = "Employee Document"
-        verbose_name_plural = "Employee Documents"
+            verbose_name = "Employee Document"
+            verbose_name_plural = "Employee Documents"
