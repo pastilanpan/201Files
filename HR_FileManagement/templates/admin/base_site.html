@@ -11,6 +11,31 @@
     <img src="{% static 'MCNLOGOO.png' %}" alt="Logo" style="height:50px; vertical-align: middle;">
     201 FILES
     </a></h1>
-   
+<script>
+    // 15 minutes in milliseconds (15 * 60 * 1000)
+    const inactivityTime = 15 * 60 * 1000; 
+    let timeout;
+
+    function resetTimer() {
+        console.log("Activity detected. Resetting logout timer...");
+        clearTimeout(timeout);
+        timeout = setTimeout(logoutUser, inactivityTime);
+    }
+
+    function logoutUser() {
+        alert("You have been logged out due to inactivity.");
+        // Redirect to your Django logout URL
+        window.location.href = "{% url 'logout' %}"; 
+    }
+
+    // List of activities that reset the timer
+    window.onload = resetTimer;
+    window.onmousemove = resetTimer; // Mouse movement
+    window.onmousedown = resetTimer; // Clicks
+    window.ontouchstart = resetTimer; // Touchscreens
+    window.onclick = resetTimer;     // Clicks
+    window.onkeypress = resetTimer;  // Typing
+    window.addEventListener('scroll', resetTimer, true); // Scrolling
+</script>
 {% endblock %}
 

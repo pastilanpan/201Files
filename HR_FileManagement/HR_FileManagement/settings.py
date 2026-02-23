@@ -107,6 +107,15 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# 1. Set the session to expire after 900 seconds (15 minutes)
+SESSION_COOKIE_AGE = 900  # 15 minutes in seconds 
+
+# 2. Reset the 15-minute timer every time the user performs an action (clicks a link)
+SESSION_SAVE_EVERY_REQUEST = True
+
+# 3. Close the session when the user closes the browser window (optional but recommended)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
 # Internationalization
 # https://docs.djangoproject.com/en/5.0/topics/i18n/
 
@@ -127,7 +136,7 @@ MEDIA_URL = '/media/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')] 
 
-MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Dito natin ilalagay ang CSS
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field

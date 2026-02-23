@@ -18,7 +18,8 @@ class Employee(models.Model):
     GENDER_CHOICES = [('M', 'Male'), ('F', 'Female')]
     STATUS_CHOICES = [
         ('Regular', 'Regular'),
-        ('Probationary', 'Probationary'),
+        ('Casual', 'Casual'),
+        ('Contractual', 'Contractual'),
         ('Resigned', 'Resigned'),
         ('Terminated', 'Terminated'),
     ]

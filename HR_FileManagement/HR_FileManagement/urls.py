@@ -3,11 +3,14 @@ from django.urls import path, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from FILES_MANAGEMENT_APP import views
+from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     # Ilagay ang protected serve sa itaas o bago ang kahit anong static helper
     re_path(r'^media/(?P<path>.*)$', views.protected_serve, name='protected_serve'),
     path('', admin.site.urls), # Admin site
+    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
+
 ]
 
 # Panatilihin lang ang STATIC (para sa CSS/JS), pero TANGGALIN ang MEDIA
