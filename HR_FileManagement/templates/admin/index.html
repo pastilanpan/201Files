@@ -2,113 +2,154 @@
 {% load i18n static log %}
 
 {% block extrastyle %}
-{{ block.super }}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"> -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    {{ block.super }}
+    <!-- Load FontAwesome properly without duplicating head tags -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-
+        /* Add a little style for the backup buttons to match your layout */
+        .backup-buttons-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .btn-backup {
+            padding: 12px 20px;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.3s;
+        }
+        .btn-backup:hover {
+            opacity: 0.8;
+        }
+        .btn-db { background: linear-gradient(135deg, #417690, #2c3e50); }
+        .btn-media { background: linear-gradient(135deg, #ba2121, #e74c3c); }
     </style>
-    {% endblock %}
-</head>
-<body>
-    {% block content %}
-    <div id="content-main">
-        <!-- DASHBOARD SUMMARY CARDS -->
-        <div class="dashboard-cards">
-            
-            <!-- 1. TOTAL EMPLOYEES (Dadalhin sa main list) -->
-            <a href="/FILES_MANAGEMENT_APP/employee/" class="card-link">
-                <div class="card" style="background: linear-gradient(135deg, #2c3e50, #4ca1af);">
-                    <h3>Total Employees</h3>
-                    <p>{{ total_employees }}</p>
-                    <div class="card-icon"><i class="fas fa-users"></i></div>
-                </div>
-            </a>
+{% endblock %}
 
-            <!-- 2. ACTIVE RECORDS (May Filter na ?employment_status__exact=Active) -->
-            <a href="/FILES_MANAGEMENT_APP/employee/?employment_status__exact=Regular" class="card-link">
-                <div class="card" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
-                    <h3>Active Records</h3>
-                    <p>{{ active_employees }}</p>
-                    <div class="card-icon"><i class="fas fa-user-check"></i></div>
-                </div>
-            </a>
-
-            <!-- 3. PROBATIONARY (May Filter na ?employment_status__exact=Probationary)
-            <a href="/admin/FILES_MANAGEMENT_APP/employee/?employment_status__exact=Probationary" class="card-link">
-                <div class="card" style="background: linear-gradient(135deg, #d4d117, #ecd503);">
-                    <h3>Probationary</h3>
-                    <p>{{ probationary_count }}</p>
-                    <div class="card-icon"><i class="fas fa-user-clock"></i></div>
-                </div>
-            </a> -->
-            <!-- 3. SYSTEM USERS (Dadalhin sa Auth User list) -->
-            <a href="/auth/user/" class="card-link">
-                <div class="card" style="background: linear-gradient(135deg, #d4d117, #ecd503);">
-                    <h3>System Users</h3>
-                    <p>{{ total_users }}</p>
-                    <div class="card-icon">
-                        <i class="fas fa-user-shield"></i> <!-- Icon para sa Admin/Users -->
-                    </div>
-                </div>
-            </a>
-
-
-            <!-- 4. DEPARTMENTS (Dadalhin sa Department list) -->
-            <a href="/FILES_MANAGEMENT_APP/unit/" class="card-link">
-                <div class="card" style="background: linear-gradient(135deg, #2629e6, #5c7cc2);">
-                    <h3>Units</h3>
-                    <p>{{ total_units }}</p>
-                    <div class="card-icon"><i class="fas fa-sitemap"></i></div>
-                </div>
-            </a>
-
-        </div>
+{% block content %}
+<div id="content-main">
+    
+    <!-- 1. DASHBOARD SUMMARY CARDS -->
+    <div class="dashboard-cards">
         
-        <!-- 2. MAIN APP LIST (The Default Tables) -->
-        <div class="app-list">
-            {{ block.super }}
-        </div>
-    
-        <!-- 3. RECENT ACTIVITIES LOG (Inilipat sa Baba) -->
-        <div class="recent-actions-section">
-            <h2><i class="fas fa-history"></i> Recent Activities</h2>
-            {% get_admin_log 10 as admin_log for_user user %}
-            {% if not admin_log %}
-                <p style="color: #dddada; font-style: italic;">No recent activities found.</p>
-            {% else %}
-                <ul class="recent-actions-list">
-                    {% for entry in admin_log %}
-                    <li>
-                    <span class="action-icon {% if entry.is_addition %}add{% elif entry.is_change %}change{% else %}delete{% endif %}">
-                        {% if entry.is_addition %}<i class="fas fa-plus-circle"></i>
-                        {% elif entry.is_change %}<i class="fas fa-edit"></i>
-                        {% else %}<i class="fas fa-trash"></i>{% endif %}
-                    </span>
-                        <div class="action-details">
-                            <strong>{{ entry.user }}</strong> 
-                            {% if entry.is_addition %}created{% elif entry.is_change %}updated{% else %}deleted{% endif %}
-                            <span style="color: #34495e;">{{ entry.object_repr }}</span>
-                            <small>
-                                <i class="far fa-clock"></i> {{ entry.content_type }} &bull; {{ entry.action_time|timesince }} ago
-                            </small>
-                        </div>
-                    </li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-    
-    </div>
-    {% endblock %}
-    
-</body>
-</html>
+        <!-- Total Employees -->
+        <a href="/FILES_MANAGEMENT_APP/employee/" class="card-link">
+            <div class="card" style="background: linear-gradient(135deg, #2c3e50, #4ca1af);">
+                <h3>Total Employees</h3>
+                <p>{{ total_employees }}</p>
+                <div class="card-icon"><i class="fas fa-users"></i></div>
+            </div>
+        </a>
 
+        <!-- Active Records -->
+        <a href="/FILES_MANAGEMENT_APP/employee/?employment_status__exact=Regular" class="card-link">
+            <div class="card" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">
+                <h3>Active Records</h3>
+                <p>{{ active_employees }}</p>
+                <div class="card-icon"><i class="fas fa-user-check"></i></div>
+            </div>
+        </a>
+
+        <!-- System Users -->
+        <a href="/auth/user/" class="card-link">
+            <div class="card" style="background: linear-gradient(135deg, #d4d117, #ecd503);">
+                <h3>System Users</h3>
+                <p>{{ total_users }}</p>
+                <div class="card-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+            </div>
+        </a>
+
+        <!-- Departments / Units -->
+        <a href="/FILES_MANAGEMENT_APP/unit/" class="card-link">
+            <div class="card" style="background: linear-gradient(135deg, #2629e6, #5c7cc2);">
+                <h3>Units</h3>
+                <p>{{ total_units }}</p>
+                <div class="card-icon"><i class="fas fa-sitemap"></i></div>
+            </div>
+        </a>
+
+    </div>
+    
+    <!-- 2. MAIN APP LIST (The Default Tables) -->
+    <div class="app-list">
+        {{ block.super }}
+    </div>
+
+    <!-- 4. RECENT ACTIVITIES LOG -->
+    <div class="recent-actions-section" style="margin-top: 30px;">
+        <h2><i class="fas fa-history"></i> Recent Activities</h2>
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+            <p style="color: #dddada; font-style: italic;">No recent activities found.</p>
+        {% else %}
+            <ul class="recent-actions-list">
+                {% for entry in admin_log %}
+                <li>
+                <span class="action-icon {% if entry.is_addition %}add{% elif entry.is_change %}change{% else %}delete{% endif %}">
+                    {% if entry.is_addition %}<i class="fas fa-plus-circle"></i>
+                    {% elif entry.is_change %}<i class="fas fa-edit"></i>
+                    {% else %}<i class="fas fa-trash"></i>{% endif %}
+                </span>
+                    <div class="action-details">
+                        <strong>{{ entry.user }}</strong> 
+                        {% if entry.is_addition %}created{% elif entry.is_change %}updated{% else %}deleted{% endif %}
+                        <span style="color: #34495e;">{{ entry.object_repr }}</span>
+                        <small>
+                            <i class="far fa-clock"></i> {{ entry.content_type }} &bull; {{ entry.action_time|timesince }} ago
+                        </small>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+     <!-- ========================================== -->
+    <!-- 3. SYSTEM BACKUPS & RESTORE SECTION        -->
+    <!-- ========================================== -->
+    <div class="system-backups-section" style="margin-top: 30px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+        <h2><i class="fas fa-server"></i> System Maintenance, Backups & Restore</h2>
+        
+        <!-- BACKUP PART -->
+        <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+            <p style="color: #666; margin-top: 5px;">Safely download a full copy of your database and all active uploaded files in one ZIP archive.</p>
+            <div class="backup-buttons-container" style="margin-top: 15px;">
+                <a href="{% url 'admin_backup_full' %}" class="btn-backup" style="background: linear-gradient(135deg, #2c3e50, #27ae60); padding: 12px 20px; color: white !important; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-cloud-download-alt"></i> Download Backup File (DB + Media)
+                </a>
+            </div>
+        </div>
+
+        <!-- RESTORE PART -->
+        <div>
+            <h3 style="color: #ba2121; margin-bottom: 10px;"><i class="fas fa-exclamation-triangle"></i> Restore System from Backup</h3>
+            <p style="color: #666; font-size: 13px;">Upload a previously downloaded <b>.zip</b> backup file. This will restore the database records and media files.</p>
+            
+            <!-- Ang form na kailangan natin -->
+            <!-- Mahalaga ang enctype="multipart/form-data" para makapagpasa ng file -->
+            <form action="{% url 'admin_restore_full' %}" method="POST" enctype="multipart/form-data" onsubmit="return confirm('WARNING: Are you sure you want to restore? This may overwrite current data in the system. Make sure you are uploading the correct backup zip file.');" style="display: flex; gap: 10px; align-items: center; margin-top: 15px;">
+                
+                {% csrf_token %}
+                
+                <!-- File Input -->
+                <input type="file" name="backup_zip" accept=".zip" required style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #f9f9f9;">
+                
+                <!-- Submit Button -->
+                <button type="submit" style="background: linear-gradient(135deg, #c0392b, #e74c3c); padding: 10px 18px; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-cloud-upload-alt"></i> Upload & Restore
+                </button>
+                
+            </form>
+        </div>
+    </div>
+    <!-- ========================================== -->
+</div>
+{% endblock %}

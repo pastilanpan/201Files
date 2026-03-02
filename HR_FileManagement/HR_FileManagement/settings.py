@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'FILES_MANAGEMENT_APP',
+    'django_cleanup.apps.CleanupConfig',
 ]
 
 MIDDLEWARE = [

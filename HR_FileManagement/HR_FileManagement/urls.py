@@ -7,6 +7,9 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     # Ilagay ang protected serve sa itaas o bago ang kahit anong static helper
+    path('admin/backup-full/', views.full_system_backup_view, name='admin_backup_full'),
+    path('admin/restore-full/', views.restore_system_backup_view, name='admin_restore_full'),
+
     re_path(r'^media/(?P<path>.*)$', views.protected_serve, name='protected_serve'),
     path('', admin.site.urls), # Admin site
     path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
