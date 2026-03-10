@@ -338,3 +338,8 @@ a.button.cancel-link {
 .closelink {
     padding-bottom: 28px !important;
 }
+
+table .original > p {
+    font-display: none !important;
+    display: none !important;
+}

@@ -1,8 +1,9 @@
+import os
 from django.contrib import admin
 from django.utils.html import format_html
 from urllib3 import request
-from .models import Employee, Unit, EmployeeDocument
-from django.contrib.auth.models import Group
+from .models import CompanyDocument, CompanyDocumentFile, Employee, Unit, EmployeeDocument
+# from django.contrib.auth.models import Group
 from django import forms
 
 # --- Export Imports ---
@@ -12,9 +13,6 @@ from django.http import HttpResponse
 from django.template.loader import get_template
 from xhtml2pdf import pisa
 from openpyxl import Workbook
-from cryptography.fernet import Fernet
-from django.conf import settings
-from django.core.files.base import ContentFile
 # --- MULTIPLE FILE UPLOAD COMPONENTS ---
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -38,7 +36,7 @@ class EmployeeAdminForm(forms.ModelForm):
     multiple_upload = MultipleFileField(
         required=False, 
         #label="Multiple Document Upload Here", 
-        help_text="Select multiple files to upload them all at once."
+        help_text="Select multiple files to upload, prefer PDF file format."
     )
 
     class Meta:
@@ -87,7 +85,31 @@ export_employees_pdf.short_description = "Export Selected to PDF"
 
 class DocumentInline(admin.TabularInline):
     model = EmployeeDocument
-    extra = 1 # Bilang ng empty rows para sa upload
+    extra = 0 # Bilang ng empty rows para sa upload
+    readonly_fields = ('file_link','date_uploaded',)
+
+    fields = ('document_name', 'file_link','date_uploaded')
+
+     # --- KUKUNIN LANG ANG PANGALAN NG FILE (Walang 'Currently:') ---
+    def clean_filename(self, obj):
+        if obj.file:
+            return os.path.basename(obj.file.name)
+        return "Walang File"
+    clean_filename.short_description = "File Name"
+
+    # --- ANG VIEW BUTTON ---
+    def file_link(self, obj):
+        if obj.file:
+            return format_html(
+                '<a href="{}" target="_blank" style="background-color:#417690; color:white; padding:6px 12px; margin-top: 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">👁️ View</a>', 
+                obj.file.url
+            )
+        return "No File"
+    file_link.short_description = "View"
+
+    # --- I-DISABLE ANG ADD BUTTON SA ILALIM (Dahil doon na sila sa taas mag-uupload) ---
+    def has_add_permission(self, request, obj=None):
+        return False
 
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
@@ -110,7 +132,7 @@ class EmployeeAdmin(admin.ModelAdmin):
         }),
         ('Multiple Document Upload', { # FIX 2: Add multiple_upload to the fieldsets
             'fields': ('multiple_upload',),
-            'description': 'Select multiple files to upload automatically as Employee Documents.'
+            'description': 'Select multiple files to upload.'
         }),
     )
 
@@ -137,6 +159,126 @@ class EmployeeAdmin(admin.ModelAdmin):
         return "No Photo"
     show_photo.short_description = 'Photo'
 
+#---FORM FOR COMAPANY DOCUMENTS---
+
+class CompanyDocumentAdminForm(forms.ModelForm):
+    multiple_upload = MultipleFileField(
+        required=False, 
+        help_text="Select multiple files to upload prefer PDF file format."
+    )
+
+    class Meta:
+        model = EmployeeDocument
+        fields = '__all__'
+
+#--INLINE UPLOAD FOR VIEWING AND UPLOADING COMPANY DOCUMENTS IN THE ADMIN PANEL--
+
+class CompanyDocumentFileInline(admin.TabularInline):
+    model = CompanyDocumentFile  # (Siguraduhing tama ang pangalan ng model)
+    extra = 0
+    
+    # 1. Idinagdag natin ang 'clean_filename' at inalis ang mismong 'file'
+    readonly_fields = ('clean_filename', 'file_link', 'date_uploaded')
+    fields = ('clean_filename', 'file_link', 'date_uploaded')
+
+    # --- MALINIS NA FILE NAME (Tatanggalin ang 'company_documents/' directory) ---
+    def clean_filename(self, obj):
+        if obj.file:
+            # Ito ay kukunin lang ang "memo.pdf" mula sa "company_documents/memo.pdf"
+            return os.path.basename(obj.file.name)
+        return "-"
+    clean_filename.short_description = "File Name"
+
+    # --- YUNG CUSTOM VIEW BUTTON MO ---
+    def file_link(self, obj):
+        if obj.file:
+            return format_html(
+                '<a href="{}" target="_blank" style="background-color:#417690; color:white; padding:6px 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">👁️ View File</a>', 
+                obj.file.url
+            )
+        return "Walang File"
+    file_link.short_description = "Action"
+
+    # --- I-DISABLE ANG PAG-ADD DITO (Dahil doon na sila sa Multiple Upload nag-a-add) ---
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+class CompanyDocumentFileInline(admin.TabularInline):
+    model = CompanyDocumentFile  # (Siguraduhing tama ang pangalan)
+    extra = 0
+    
+    # ITO ANG MAGPAPALINIS NG ITSURA (Tatanggalin ang default 'file' widget)
+    readonly_fields = ('clean_filename', 'file_link')
+    fields = ('clean_filename', 'file_link')
+
+    def clean_filename(self, obj):
+        # Tatanggalin nito ang "company_documents/" at ipapakita lang ang "Application_Letter.pdf"
+        if obj.file:
+            return os.path.basename(obj.file.name)
+        return "Walang File"
+    clean_filename.short_description = "File Name"
+
+    def file_link(self, obj):
+        if obj.file:
+            return format_html(
+                '<a href="{}" target="_blank" style="background-color:#417690; color:white; padding:5px 10px; border-radius:3px; text-decoration:none;">👁️ View</a>', 
+                obj.file.url
+            )
+        return ""
+    file_link.short_description = "VIEW"
+
+    # I-disable natin ang pag-add sa ilalim dahil doon na sila sa taas mag-uupload
+    def has_add_permission(self, request, obj=None):
+        return False    
+# class CompanyDocumentFileInline(admin.TabularInline):
+#     model = CompanyDocumentFile
+#     extra = 0
+#     readonly_fields = ('file_link', 'uploaded_at',)
+    
+
+#      # ITO ANG GAGAWA NG CLICKABLE LINK
+#     def file_link(self, obj):
+#         if obj.file: # Kung may laman yung file
+#             return format_html(
+#                 '<a href="{}" target="_blank" style="background-color:#417690; margin-top:12px; color:white; padding:5px 10px; border-radius:3px; text-decoration:none;">View</a>', 
+#                 obj.file.url
+#             )
+#         return "No file upload"
+    
+#     file_link.short_description = "Action" # Ito ang lalabas na title sa column
+
+#--ADMIN MODEL---
+@admin.register(CompanyDocument)
+class CompanyDocumentAdmin(admin.ModelAdmin):
+    form = CompanyDocumentAdminForm
+
+    list_display = ('title', 'category', 'date_created')
+    list_filter = ('category', 'date_created')
+    search_fields = ('title', 'category')
+
+    fieldsets = (
+        (None, {
+            'fields': ('title', 'category')
+        }),
+        ('Multiple File Upload', {
+            'fields': ('multiple_upload',),
+            'description': 'Select multiple files to upload, prefer PDF file format.'
+        }),
+    )
+
+    inlines = [CompanyDocumentFileInline]
+
+    def save_model(self, request, obj, form, change):
+
+        super().save_model(request, obj, form, change)
+        
+        files = request.FILES.getlist('multiple_upload')
+        for f in files:
+            CompanyDocumentFile.objects.create(
+                company_document=obj,
+                file=f
+            )
 # --- CLEANUP AND REGISTRATION ---
 admin.site.register(Unit)     
 admin.site.site_url = None

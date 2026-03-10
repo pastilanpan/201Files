@@ -3,15 +3,8 @@ from django.conf import settings
 from django.http import HttpResponse, Http404
 from django.contrib.admin.views.decorators import staff_member_required
 import mimetypes
-
 from django.http import HttpResponse, Http404
 from django.contrib.auth.decorators import login_required
-from cryptography.fernet import Fernet
-from django.conf import settings
-from django.shortcuts import get_object_or_404
-from .models import EmployeeDocument
-
-import os
 import io
 import zipfile
 import tempfile

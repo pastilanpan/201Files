@@ -1,9 +1,5 @@
 from django.db import models
 from encrypted_model_fields.fields import EncryptedCharField, EncryptedTextField, EncryptedDateField
-from cryptography.fernet import Fernet
-from django.conf import settings
-from django.core.files.base import ContentFile
-import os
 
 # Create your models here.
 class Unit(models.Model):
@@ -61,3 +57,35 @@ class EmployeeDocument(models.Model):
     class Meta:
             verbose_name = "Employee Document"
             verbose_name_plural = "Employee Documents"
+
+class CompanyDocument(models.Model):
+    
+    "Parent model for company-wide documents that are not tied to a specific employee, such as HR policies, company announcements, etc."
+    CATEGORY_CHOICES = [
+        ('Policy', 'Policy'),
+        ('Memo', 'Memo'),
+        ('Form', 'Form'),
+        ('Other', 'Other'),
+    ]
+    
+    """Dito i-uupload ang mga company documents gaya ng HR Policies, etc."""
+    title = models.CharField(max_length=250, null=True, blank=True, help_text="Input the title of the document here") # Halimbawa: "HR Policies"
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='Other')
+    date_created = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+            return self.title or "Company Document"
+    class Meta:
+            verbose_name = "Company Document"
+            verbose_name_plural = "Company Documents"
+
+class CompanyDocumentFile(models.Model):
+    """CHILD: Model para sa mga files na naka-attach sa CompanyDocument, since pwedeng multiple files per document."""
+    company_document = models.ForeignKey(CompanyDocument, on_delete=models.CASCADE, related_name='files')
+    file = models.FileField(upload_to='company_documents/', help_text="Upload the document file (PDF, DOCX, EXCEL, OR IMAGE) here")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+            return self.file.name or "Company Document File"
+    class Meta:
+            verbose_name = "Company Document File"
+            verbose_name_plural = "Company Document Files"
