@@ -61,19 +61,33 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'HR_FileManagement.wsgi.application'
 
+# 1. Find the user's home directory
+USER_HOME = Path.home()
+
+# 2. Create a hidden folder for your app's data
+APP_DATA_DIR = USER_HOME / '.my_offline_django_app'
+APP_DATA_DIR.mkdir(exist_ok=True) # Creates the folder if it doesn't exist
+
+# 3. Point the database to this safe folder
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': config('DB_NAME'),
-        'USER': config('DB_USER', 'root'),        # 'root' is the fallback
-        'PASSWORD': config('DB_PASSWORD'),   # empty string is the fallback
-        'HOST': config('DB_HOST'),
-        'PORT': config('DB_PORT'),
-        'OPTIONS': {
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-        },
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': APP_DATA_DIR / 'db.sqlite3',
     }
 }
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': config('DB_NAME'),
+#         'USER': config('DB_USER', 'root'),        # 'root' is the fallback
+#         'PASSWORD': config('DB_PASSWORD'),   # empty string is the fallback
+#         'HOST': config('DB_HOST'),
+#         'PORT': config('DB_PORT'),
+#         'OPTIONS': {
+#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+#         },
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
