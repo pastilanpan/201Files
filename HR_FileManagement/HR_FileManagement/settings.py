@@ -75,20 +75,6 @@ DATABASES = {
     }
 }
 
-# 3. Database Settings
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': os.getenv('DB_NAME', 'hr_file_201'),
-#         'USER': os.getenv('DB_USER', 'root'),        # 'root' is the fallback
-#         'PASSWORD': os.getenv('DB_PASSWORD', ''),   # empty string is the fallback
-#         'HOST': os.getenv('DB_HOST', '127.0.0.1'),
-#         'PORT': os.getenv('DB_PORT', '3306'),
-#         'OPTIONS': {
-#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-#         },
-#     }
-# }
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 
