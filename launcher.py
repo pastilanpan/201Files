@@ -13,8 +13,8 @@ else:
     root_dir = Path(__file__).resolve().parent
 
 
-python_embedded = root_dir / "python-3.12.8-embed-amd64" / "python.exe"
-django_project_dir = root_dir / "HR_FileManagement"
+python_embedded = root_dir / "python-3.13.12-embed-amd64" / "python.exe"
+django_project_dir = root_dir / "mysite"
 manage_py = django_project_dir / "manage.py"
 
 django_command = [str(python_embedded), str(manage_py), "runserver"]
@@ -40,6 +40,4 @@ except Exception as e:
 
 for child in psutil.Process(process.pid).children(recursive=True):
     child.terminate()
-
-
 

@@ -3,6 +3,8 @@
 import os
 import sys
 
+HR_FileManagement_dir = os.path.join(os.path.dirname(__file__))
+sys.path.append(HR_FileManagement_dir)
 
 def main():
     """Run administrative tasks."""
