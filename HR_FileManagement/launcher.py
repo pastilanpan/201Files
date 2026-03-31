@@ -1,47 +1,53 @@
+import os
 import sys
-import time
-import subprocess
+import threading
 import webbrowser
-from pathlib import Path
+import time
+import tkinter as tk
+from waitress import serve
 
-# detect root directory
+# --- PYINSTALLER PATH FIX ---
+# This ensures Django finds files when compiled into an exe
 if getattr(sys, 'frozen', False):
-    root_dir = Path(sys.executable).parent
+    base_dir = os.path.dirname(sys.executable)
+    os.chdir(base_dir)
 else:
-    root_dir = Path(__file__).resolve().parent
+    base_dir = os.path.dirname(os.path.abspath(__file__))
 
-# since SAME folder ang manage.py
-django_project_dir = root_dir
-manage_py = root_dir / "manage.py"
+# Add the project directory to sys.path
+sys.path.insert(0, base_dir)
 
-# embedded python
-python_embedded = root_dir / "python-3.13.12-embed-amd64" / "python.exe"
+def start_django_server():
+    # Replace 'myproject' with the actual name of your Django project folder containing wsgi.py
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'HR_FileManagement.settings') 
+    from HR_FileManagement.wsgi import application
+    
+    # Start waitress server
+    serve(application, host='127.0.0.1', port=8000)
 
-# DEBUG CHECK
-print("ROOT:", root_dir)
-print("PYTHON:", python_embedded)
-print("MANAGE:", manage_py)
+if __name__ == '__main__':
+    # 1. Start Django in a background thread
+    server_thread = threading.Thread(target=start_django_server)
+    server_thread.daemon = True  # Daemon threads die when the main thread dies
+    server_thread.start()
 
-if not python_embedded.exists():
-    print("ERROR: python.exe NOT FOUND")
-    input("Press Enter to exit...")
-    sys.exit(1)
+    # 2. Give the server a second to start, then open the browser
+    time.sleep(1.5)
+    webbrowser.open('http://127.0.0.1:8000')
 
-if not manage_py.exists():
-    print("ERROR: manage.py NOT FOUND")
-    input("Press Enter to exit...")
-    sys.exit(1)
+    # 3. Create a tiny control window
+    root = tk.Tk()
+    root.title("201File Launcher")
+    root.geometry("250x100")
+    
+    label = tk.Label(root, text="201File is running in your browser.\nClose this window to stop the app.")
+    label.pack(pady=10)
+    
+    btn = tk.Button(root, text="Stop App", command=root.destroy)
+    btn.pack()
 
-# run django server
-process = subprocess.Popen(
-    [str(python_embedded), str(manage_py), "runserver", "127.0.0.1:8000"],
-    cwd=django_project_dir
-)
-
-# wait then open browser
-time.sleep(3)
-webbrowser.open("http://127.0.0.1:8000")
-
-input("Press Enter to close...")
-
-process.terminate()
+    # This keeps the script running until the user closes the Tkinter window
+    root.mainloop()
+    
+    # Exit completely
+    sys.exit(0)
