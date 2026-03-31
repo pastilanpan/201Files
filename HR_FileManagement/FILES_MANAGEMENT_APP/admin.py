@@ -13,8 +13,72 @@ from django.http import HttpResponse
 from django.template.loader import get_template
 from xhtml2pdf import pisa
 from openpyxl import Workbook
-# --- MULTIPLE FILE UPLOAD COMPONENTS ---
+from django.utils.safestring import mark_safe
+from django.contrib.admin.widgets import AdminFileWidget
 
+
+# ==========================================
+# 1. CUSTOM WIDGET PARA SA MODAL POPUP (FIXED LAYOUT)
+# ==========================================
+class ModalImageWidget(AdminFileWidget): # <-- Pinalitan natin ito ng AdminFileWidget
+    def render(self, name, value, attrs=None, renderer=None):
+        # Kukunin nito yung standard na maayos na layout ng Django Admin
+        output = super().render(name, value, attrs, renderer)
+        
+        # Kapag may photo
+        if value and hasattr(value, 'url'):
+            modal_script = f'''
+            <script>
+            document.addEventListener("DOMContentLoaded", function() {{
+                let links = document.querySelectorAll('a[href="{value.url}"]');
+                
+                links.forEach(function(link) {{
+                    link.onclick = function(e) {{
+                        e.preventDefault(); 
+                        
+                        let modal = document.createElement("div");
+                        modal.style.position = "fixed";
+                        modal.style.top = "0"; modal.style.left = "0";
+                        modal.style.width = "100%"; modal.style.height = "100%";
+                        modal.style.backgroundColor = "rgba(0,0,0,0.85)";
+                        modal.style.zIndex = "10000";
+                        modal.style.display = "flex";
+                        modal.style.justifyContent = "center";
+                        modal.style.alignItems = "center";
+                        modal.style.cursor = "pointer";
+
+                        let closeBtn = document.createElement("span");
+                        closeBtn.innerHTML = "&times;";
+                        closeBtn.style.position = "absolute";
+                        closeBtn.style.top = "20px";
+                        closeBtn.style.right = "40px";
+                        closeBtn.style.color = "white";
+                        closeBtn.style.fontSize = "50px";
+                        closeBtn.style.fontWeight = "bold";
+
+                        let img = document.createElement("img");
+                        img.src = "{value.url}";
+                        img.style.maxWidth = "85%";
+                        img.style.maxHeight = "85%";
+                        img.style.borderRadius = "8px";
+                        img.style.boxShadow = "0 8px 16px rgba(0,0,0,0.6)";
+
+                        modal.appendChild(closeBtn);
+                        modal.appendChild(img);
+                        document.body.appendChild(modal);
+
+                        modal.onclick = function() {{
+                            document.body.removeChild(modal);
+                        }};
+                    }};
+                }});
+            }});
+            </script>
+            '''
+            return mark_safe(output + modal_script)
+            
+        return output
+    
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -42,6 +106,9 @@ class EmployeeAdminForm(forms.ModelForm):
     class Meta:
         model = Employee
         fields = '__all__'
+        widgets = {
+            'photo': ModalImageWidget(), 
+        }
 
 # --- EXPORT ACTIONS ---
 
@@ -85,24 +152,51 @@ export_employees_pdf.short_description = "Export Selected to PDF"
 
 class DocumentInline(admin.TabularInline):
     model = EmployeeDocument
-    extra = 0 # Bilang ng empty rows para sa upload
+    extra = 0 
     readonly_fields = ('file_link','date_uploaded',)
 
     fields = ('document_name', 'file_link','date_uploaded')
 
-     # --- KUKUNIN LANG ANG PANGALAN NG FILE (Walang 'Currently:') ---
+    # --- KUKUNIN LANG ANG PANGALAN NG FILE (Walang 'Currently:') ---
     def clean_filename(self, obj):
         if obj.file:
             return os.path.basename(obj.file.name)
-        return "Walang File"
+        return "No File"
     clean_filename.short_description = "File Name"
 
-    # --- ANG VIEW BUTTON ---
+    # --- ANG VIEW BUTTON (MODAL POPUP NA MAY X BUTTON) ---
     def file_link(self, obj):
-        if obj.file:
+        # Sisiguraduhin na may laman ang file at nai-save na ang document (may primary key o ID)
+        if obj.file and obj.pk:
             return format_html(
-                '<a href="{}" target="_blank" style="background-color:#417690; color:white; padding:6px 12px; margin-top: 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">👁️ View</a>', 
-                obj.file.url
+                '''
+                <!-- Yung View Button na ki-click ng user -->
+                <a href="javascript:void(0);" 
+                   onclick="document.getElementById('doc-modal-{0}').style.display='flex'" 
+                   style="background-color:#417690; color:white; padding:6px 12px; margin-top: 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">
+                   👁️ View
+                </a>
+
+                <!-- Yung Modal Popup (Nakatago by default) -->
+                <div id="doc-modal-{0}" 
+                     style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); justify-content:center; align-items:center;">
+                    
+                    <!-- 'X' Close Button -->
+                    <span onclick="document.getElementById('doc-modal-{0}').style.display='none'" 
+                          style="position:absolute; top:20px; right:40px; color:white; font-size:50px; font-weight:bold; cursor:pointer; z-index:10001;"
+                          title="Close">
+                        &times;
+                    </span>
+                    
+                    <!-- Container ng Document -->
+                    <div style="width:85%; height:90%; background:white; border-radius:8px; overflow:hidden; box-shadow:0 8px 16px rgba(0,0,0,0.6); position:relative;">
+                        <!-- Iframe para makita ang PDF o Image sa loob ng page -->
+                        <iframe src="{1}" style="width:100%; height:100%; border:none;"></iframe>
+                    </div>
+                </div>
+                ''',
+                obj.pk,         # {0} - Unique ID para sa bawat row ng document
+                obj.file.url    # {1} - URL ng mismong file
             )
         return "No File"
     file_link.short_description = "View"
@@ -110,7 +204,7 @@ class DocumentInline(admin.TabularInline):
     # --- I-DISABLE ANG ADD BUTTON SA ILALIM (Dahil doon na sila sa taas mag-uupload) ---
     def has_add_permission(self, request, obj=None):
         return False
-
+    
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
     form = EmployeeAdminForm  # FIX 1: Link the custom form
@@ -160,7 +254,6 @@ class EmployeeAdmin(admin.ModelAdmin):
     show_photo.short_description = 'Photo'
 
 #---FORM FOR COMAPANY DOCUMENTS---
-
 class CompanyDocumentAdminForm(forms.ModelForm):
     multiple_upload = MultipleFileField(
         required=False, 
@@ -168,87 +261,58 @@ class CompanyDocumentAdminForm(forms.ModelForm):
     )
 
     class Meta:
-        model = EmployeeDocument
+        model = CompanyDocument 
         fields = '__all__'
 
-#--INLINE UPLOAD FOR VIEWING AND UPLOADING COMPANY DOCUMENTS IN THE ADMIN PANEL--
-
+# --- INLINE FOR VIEWING AND DELETING ONLY ---
 class CompanyDocumentFileInline(admin.TabularInline):
-    model = CompanyDocumentFile  # (Siguraduhing tama ang pangalan ng model)
+    model = CompanyDocumentFile  
     extra = 0
-    
-    # 1. Idinagdag natin ang 'clean_filename' at inalis ang mismong 'file'
-    readonly_fields = ('clean_filename', 'file_link', 'date_uploaded')
-    fields = ('clean_filename', 'file_link', 'date_uploaded')
-
-    # --- MALINIS NA FILE NAME (Tatanggalin ang 'company_documents/' directory) ---
-    def clean_filename(self, obj):
-        if obj.file:
-            # Ito ay kukunin lang ang "memo.pdf" mula sa "company_documents/memo.pdf"
-            return os.path.basename(obj.file.name)
-        return "-"
-    clean_filename.short_description = "File Name"
-
-    # --- YUNG CUSTOM VIEW BUTTON MO ---
-    def file_link(self, obj):
-        if obj.file:
-            return format_html(
-                '<a href="{}" target="_blank" style="background-color:#417690; color:white; padding:6px 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">👁️ View File</a>', 
-                obj.file.url
-            )
-        return "Walang File"
-    file_link.short_description = "Action"
-
-    # --- I-DISABLE ANG PAG-ADD DITO (Dahil doon na sila sa Multiple Upload nag-a-add) ---
-    def has_add_permission(self, request, obj=None):
-        return False
-
-
-class CompanyDocumentFileInline(admin.TabularInline):
-    model = CompanyDocumentFile  # (Siguraduhing tama ang pangalan)
-    extra = 0
-    
-    # ITO ANG MAGPAPALINIS NG ITSURA (Tatanggalin ang default 'file' widget)
     readonly_fields = ('clean_filename', 'file_link')
     fields = ('clean_filename', 'file_link')
 
     def clean_filename(self, obj):
-        # Tatanggalin nito ang "company_documents/" at ipapakita lang ang "Application_Letter.pdf"
         if obj.file:
             return os.path.basename(obj.file.name)
-        return "Walang File"
+        return ""
     clean_filename.short_description = "File Name"
 
     def file_link(self, obj):
-        if obj.file:
+        if obj.file and obj.pk:
             return format_html(
-                '<a href="{}" target="_blank" style="background-color:#417690; color:white; padding:5px 10px; border-radius:3px; text-decoration:none;">👁️ View</a>', 
-                obj.file.url
+                '''
+                <a href="javascript:void(0);" 
+                   onclick="document.getElementById('doc-modal-{0}').style.display='flex'" 
+                   style="background-color:#417690; color:white; padding:5px 10px; border-radius:3px; text-decoration:none;">
+                   👁️ View
+                </a>
+
+                <div id="doc-modal-{0}" 
+                     style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); justify-content:center; align-items:center;">
+                    
+                    <span onclick="document.getElementById('doc-modal-{0}').style.display='none'" 
+                          style="position:absolute; top:20px; right:40px; color:white; font-size:50px; font-weight:bold; cursor:pointer; z-index:10001;">
+                        &times;
+                    </span>
+                    
+                    <div style="width:85%; height:90%; background:white; border-radius:8px; overflow:hidden; box-shadow:0 8px 16px rgba(0,0,0,0.6); position:relative;">
+                        <iframe src="{1}" style="width:100%; height:100%; border:none;"></iframe>
+                    </div>
+                </div>
+                ''',
+                obj.pk,         
+                obj.file.url    
             )
-        return ""
+        return "No File"
     file_link.short_description = "VIEW"
 
-    # I-disable natin ang pag-add sa ilalim dahil doon na sila sa taas mag-uupload
+    # ==========================================
+    # ITO ANG MAGTATANGGAL NG "ADD ANOTHER" BUTTON
+    # ==========================================
     def has_add_permission(self, request, obj=None):
-        return False    
-# class CompanyDocumentFileInline(admin.TabularInline):
-#     model = CompanyDocumentFile
-#     extra = 0
-#     readonly_fields = ('file_link', 'uploaded_at',)
-    
+        return False
 
-#      # ITO ANG GAGAWA NG CLICKABLE LINK
-#     def file_link(self, obj):
-#         if obj.file: # Kung may laman yung file
-#             return format_html(
-#                 '<a href="{}" target="_blank" style="background-color:#417690; margin-top:12px; color:white; padding:5px 10px; border-radius:3px; text-decoration:none;">View</a>', 
-#                 obj.file.url
-#             )
-#         return "No file upload"
-    
-#     file_link.short_description = "Action" # Ito ang lalabas na title sa column
-
-#--ADMIN MODEL---
+# --- ADMIN ---
 @admin.register(CompanyDocument)
 class CompanyDocumentAdmin(admin.ModelAdmin):
     form = CompanyDocumentAdminForm
@@ -270,7 +334,6 @@ class CompanyDocumentAdmin(admin.ModelAdmin):
     inlines = [CompanyDocumentFileInline]
 
     def save_model(self, request, obj, form, change):
-
         super().save_model(request, obj, form, change)
         
         files = request.FILES.getlist('multiple_upload')
@@ -279,6 +342,7 @@ class CompanyDocumentAdmin(admin.ModelAdmin):
                 company_document=obj,
                 file=f
             )
+
 # --- CLEANUP AND REGISTRATION ---
 admin.site.register(Unit)     
 admin.site.site_url = None

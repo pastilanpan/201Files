@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from decouple import config
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -12,12 +13,21 @@ FIELD_ENCRYPTION_KEY = [config('FIELD_ENCRYPTION_KEY')]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 
-DEBUG = config('DEBUG', cast=bool)
+DEBUG = config('DEBUG', cast=bool, default=False)
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 SESSION_COOKIE_AGE = 1800 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 # Application definition
+
+# 1. Find the user's home directory
+USER_HOME = Path.home()
+
+# 2. Create a hidden folder for your app's data
+APP_DATA_DIR = USER_HOME / '.my_offline_django_app'
+APP_DATA_DIR.mkdir(exist_ok=True) # Creates the folder if it doesn't exist
+
+# 3. Point the database to this safe folder
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -27,11 +37,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'FILES_MANAGEMENT_APP',
-    'django_cleanup.apps.CleanupConfig',
+    'django_cleanup',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', 
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -61,36 +72,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'HR_FileManagement.wsgi.application'
 
-# 1. Find the user's home directory
-USER_HOME = Path.home()
 
-# 2. Create a hidden folder for your app's data
-APP_DATA_DIR = USER_HOME / '.my_offline_django_app'
-APP_DATA_DIR.mkdir(exist_ok=True) # Creates the folder if it doesn't exist
-
-# 3. Point the database to this safe folder
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': APP_DATA_DIR / 'db.sqlite3',
     }
 }
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': config('DB_NAME'),
-#         'USER': config('DB_USER', 'root'),        # 'root' is the fallback
-#         'PASSWORD': config('DB_PASSWORD'),   # empty string is the fallback
-#         'HOST': config('DB_HOST'),
-#         'PORT': config('DB_PORT'),
-#         'OPTIONS': {
-#             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-#         },
-#     }
-# }
-
-# Password validation
-# https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -130,16 +118,22 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+
+# where you put your custom files (DEV)
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# where Django collects files (PROD)
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')] 
-
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Dito natin ilalagay ang CSS
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+X_FRAME_OPTIONS = 'SAMEORIGIN'
