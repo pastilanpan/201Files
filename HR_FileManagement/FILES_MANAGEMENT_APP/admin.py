@@ -157,27 +157,38 @@ class DocumentInline(admin.TabularInline):
 
     fields = ('document_name', 'file_link','date_uploaded')
 
-    # --- KUKUNIN LANG ANG PANGALAN NG FILE (Walang 'Currently:') ---
-    def clean_filename(self, obj):
-        if obj.file:
-            return os.path.basename(obj.file.name)
-        return "No File"
-    clean_filename.short_description = "File Name"
-
-    # --- ANG VIEW BUTTON (MODAL POPUP NA MAY X BUTTON) ---
+ # --- ANG VIEW BUTTON (MODAL POPUP NA MAY X BUTTON) ---
     def file_link(self, obj):
-        # Sisiguraduhin na may laman ang file at nai-save na ang document (may primary key o ID)
         if obj.file and obj.pk:
+            # 1. Kunin ang file extension (ex: '.jpg', '.pdf', '.png')
+            ext = os.path.splitext(obj.file.name)[1].lower()
+            
+            # 2. I-check kung picture ba ito
+            is_image = ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp']
+
+            # 3. Kung picture, <img> ang gagamitin. Kung hindi, <iframe> (para sa PDF)
+            if is_image:
+                # Ang "object-fit: contain" ang pipigil sa pag-stretch at scroll ng picture
+                media_tag = '<img src="{1}" style="width: 100%; height: 100%; object-fit: contain;" />'
+                # Tatanggalin natin ang white background para mas maganda tignan ang picture
+                bg_color = 'transparent' 
+                box_shadow = 'none'
+            else:
+                media_tag = '<iframe src="{1}" style="width: 100%; height: 100%; border: none;"></iframe>'
+                bg_color = 'white'
+                box_shadow = '0 8px 16px rgba(0,0,0,0.6)'
+
+            # 4. I-return ang HTML
             return format_html(
                 '''
-                <!-- Yung View Button na ki-click ng user -->
+                <!-- Yung View Button -->
                 <a href="javascript:void(0);" 
                    onclick="document.getElementById('doc-modal-{0}').style.display='flex'" 
                    style="background-color:#417690; color:white; padding:6px 12px; margin-top: 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">
                    👁️ View
                 </a>
 
-                <!-- Yung Modal Popup (Nakatago by default) -->
+                <!-- Yung Modal Popup -->
                 <div id="doc-modal-{0}" 
                      style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); justify-content:center; align-items:center;">
                     
@@ -188,17 +199,19 @@ class DocumentInline(admin.TabularInline):
                         &times;
                     </span>
                     
-                    <!-- Container ng Document -->
-                    <div style="width:85%; height:90%; background:white; border-radius:8px; overflow:hidden; box-shadow:0 8px 16px rgba(0,0,0,0.6); position:relative;">
-                        <!-- Iframe para makita ang PDF o Image sa loob ng page -->
-                        <iframe src="{1}" style="width:100%; height:100%; border:none;"></iframe>
+                    <!-- Container ng Document/Image -->
+                    <div style="width: 100%; max-width: 800px; height: 85vh; background: {2}; border-radius: 8px; overflow: hidden; box-shadow: {3}; display: flex; justify-content: center; align-items: center;">
+                        ''' + media_tag + '''
                     </div>
                 </div>
                 ''',
-                obj.pk,         # {0} - Unique ID para sa bawat row ng document
-                obj.file.url    # {1} - URL ng mismong file
+                obj.pk,         # {0} - ID ng row
+                obj.file.url,   # {1} - URL ng file
+                bg_color,       # {2} - Mapapalitan depende kung PDF o Picture
+                box_shadow      # {3} - Mapapalitan depende kung PDF o Picture
             )
         return "No File"
+    
     file_link.short_description = "View"
 
     # --- I-DISABLE ANG ADD BUTTON SA ILALIM (Dahil doon na sila sa taas mag-uupload) ---
@@ -277,38 +290,63 @@ class CompanyDocumentFileInline(admin.TabularInline):
         return ""
     clean_filename.short_description = "File Name"
 
+ # --- ANG VIEW BUTTON (MODAL POPUP NA MAY X BUTTON) ---
     def file_link(self, obj):
         if obj.file and obj.pk:
+            # 1. Kunin ang file extension (ex: '.jpg', '.pdf', '.png')
+            ext = os.path.splitext(obj.file.name)[1].lower()
+            
+            # 2. I-check kung picture ba ito
+            is_image = ext in ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp']
+
+            # 3. Kung picture, <img> ang gagamitin. Kung hindi, <iframe> (para sa PDF)
+            if is_image:
+                # Ang "object-fit: contain" ang pipigil sa pag-stretch at scroll ng picture
+                media_tag = '<img src="{1}" style="width: 100%; height: 100%; object-fit: contain;" />'
+                # Tatanggalin natin ang white background para mas maganda tignan ang picture
+                bg_color = 'transparent' 
+                box_shadow = 'none'
+            else:
+                media_tag = '<iframe src="{1}" style="width: 100%; height: 100%; border: none;"></iframe>'
+                bg_color = 'white'
+                box_shadow = '0 8px 16px rgba(0,0,0,0.6)'
+
+            # 4. I-return ang HTML
             return format_html(
                 '''
+                <!-- Yung View Button -->
                 <a href="javascript:void(0);" 
                    onclick="document.getElementById('doc-modal-{0}').style.display='flex'" 
-                   style="background-color:#417690; color:white; padding:5px 10px; border-radius:3px; text-decoration:none;">
+                   style="background-color:#417690; color:white; padding:6px 12px; margin-top: 12px; border-radius:4px; text-decoration:none; font-weight:bold; font-size: 13px;">
                    👁️ View
                 </a>
 
+                <!-- Yung Modal Popup -->
                 <div id="doc-modal-{0}" 
                      style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); justify-content:center; align-items:center;">
                     
+                    <!-- 'X' Close Button -->
                     <span onclick="document.getElementById('doc-modal-{0}').style.display='none'" 
-                          style="position:absolute; top:20px; right:40px; color:white; font-size:50px; font-weight:bold; cursor:pointer; z-index:10001;">
+                          style="position:absolute; top:20px; right:40px; color:white; font-size:50px; font-weight:bold; cursor:pointer; z-index:10001;"
+                          title="Close">
                         &times;
                     </span>
                     
-                    <div style="width:85%; height:90%; background:white; border-radius:8px; overflow:hidden; box-shadow:0 8px 16px rgba(0,0,0,0.6); position:relative;">
-                        <iframe src="{1}" style="width:100%; height:100%; border:none;"></iframe>
+                    <!-- Container ng Document/Image -->
+                    <div style="width: 100%; max-width: 800px; height: 85vh; background: {2}; border-radius: 8px; overflow: hidden; box-shadow: {3}; display: flex; justify-content: center; align-items: center;">
+                        ''' + media_tag + '''
                     </div>
                 </div>
                 ''',
-                obj.pk,         
-                obj.file.url    
+                obj.pk,         # {0} - ID ng row
+                obj.file.url,   # {1} - URL ng file
+                bg_color,       # {2} - Mapapalitan depende kung PDF o Picture
+                box_shadow      # {3} - Mapapalitan depende kung PDF o Picture
             )
         return "No File"
-    file_link.short_description = "VIEW"
-
-    # ==========================================
-    # ITO ANG MAGTATANGGAL NG "ADD ANOTHER" BUTTON
-    # ==========================================
+    
+    file_link.short_description = "View"
+    
     def has_add_permission(self, request, obj=None):
         return False
 
