@@ -1,10 +1,12 @@
 import os
+from pathlib import Path
 from django.contrib import admin
 from django.utils.html import format_html
 from urllib3 import request
-from .models import CompanyDocument, CompanyDocumentFile, Employee, Unit, EmployeeDocument
+from .models import CompanyDocument, CompanyDocumentFile, Employee, Department, EmployeeDocument
 # from django.contrib.auth.models import Group
 from django import forms
+from django.contrib import messages
 
 # --- Export Imports ---
 from openpyxl.utils import get_column_letter
@@ -15,8 +17,6 @@ from xhtml2pdf import pisa
 from openpyxl import Workbook
 from django.utils.safestring import mark_safe
 from django.contrib.admin.widgets import AdminFileWidget
-
-
 # ==========================================
 # 1. CUSTOM WIDGET PARA SA MODAL POPUP (FIXED LAYOUT)
 # ==========================================
@@ -110,20 +110,25 @@ class EmployeeAdminForm(forms.ModelForm):
             'photo': ModalImageWidget(), 
         }
 
-# --- EXPORT ACTIONS ---
+# --- EXPORT ACTIONS (DESKTOP APP VERSION - SAVES TO DOWNLOADS) ---
 
 def export_employees_excel(modeladmin, request, queryset):
-    response = HttpResponse(content_type='application/ms-excel')
-    response['Content-Disposition'] = 'attachment; filename="Employee_Records.xlsx"'
+    downloads_path = Path.home() / 'Downloads' / 'Employee_Summary_List.xlsx'
+    
     wb = Workbook()
     ws = wb.active
     ws.title = "Employees"
-    ws.append(['Employee ID', 'Full Name', 'Unit', 'Position', 'Status', 'Date Hired'])
+    
+    ws.append(['No.', 'Employee ID', 'Full Name', 'Unit', 'Position', 'Status', 'Date Hired'])
+    
     for cell in ws[1]:
         cell.font = Font(bold=True)
-    for obj in queryset:
-        ws.append([obj.employee_id, f"{obj.first_name} {obj.middle_name} {obj.last_name}", str(obj.unit), 
-                   obj.position, obj.employment_status, str(obj.date_hired)])
+        
+    # GINAMIT ANG `enumerate` PARA MAGKAROON NG NUMBER 1, 2, 3...
+    for index, obj in enumerate(queryset, start=1):
+        ws.append([index, obj.employee_id, f"{obj.last_name}, {obj.first_name} {obj.middle_name} ", 
+                   str(obj.department), obj.position, obj.employment_status, str(obj.date_hired)])
+                   
     for col in ws.columns:
         max_length = 0
         column = get_column_letter(col[0].column)
@@ -131,22 +136,32 @@ def export_employees_excel(modeladmin, request, queryset):
             if cell.value:
                 max_length = max(max_length, len(str(cell.value)))
         ws.column_dimensions[column].width = max_length + 5
-    wb.save(response)
-    return response
-export_employees_excel.short_description = "Export Selected to Excel"
+        
+    wb.save(downloads_path)
+    messages.success(request, f"Success! Excel file saved directly to your Downloads : {downloads_path}")
+        
+export_employees_excel.short_description = "Export to Excel (Save to Downloads)"
 
+# --- PDF Export (Saves to Downloads) ---
 def export_employees_pdf(modeladmin, request, queryset):
-    response = HttpResponse(content_type='application/pdf')
-    response['Content-Disposition'] = 'attachment; filename="Employee_Summary.pdf"'
+    # 1. Kunin ang Downloads path ng computer ng user
+    downloads_path = Path.home() / 'Downloads' / 'Employee_Summary_List.pdf'
+    
     template_path = 'admin/employee_pdf_template.html'
     context = {'employees': queryset}
     template = get_template(template_path)
     html = template.render(context)
-    pisa_status = pisa.CreatePDF(html, dest=response)
+    
+    # 2. I-SAVE NANG DIREKTA SA DOWNLOADS FOLDER NG PC
+    with open(downloads_path, "wb") as pdf_file:
+        pisa_status = pisa.CreatePDF(html, dest=pdf_file)
+        
     if pisa_status.err:
-        return HttpResponse('May error sa pag-generate ng PDF', status=400)
-    return response
-export_employees_pdf.short_description = "Export Selected to PDF"
+        messages.error(request, 'Error to generating PDF.')
+    else:
+        messages.success(request, f"Success! PDF file saved directly to your Downloads : {downloads_path}")
+
+export_employees_pdf.short_description = "Export to PDF (Save to Downloads)"
 
 # --- ADMIN CLASSES ---
 
@@ -222,9 +237,9 @@ class DocumentInline(admin.TabularInline):
 class EmployeeAdmin(admin.ModelAdmin):
     form = EmployeeAdminForm  # FIX 1: Link the custom form
     
-    list_display = ('show_photo', 'employee_id', 'full_name', 'unit', 'position', 'employment_status')
-    list_filter = ('employment_status', 'unit', 'date_hired')
-    search_fields = ('first_name', 'last_name', 'employee_id', 'unit__name', 'employment_status', 'position')
+    list_display = ('show_photo', 'employee_id', 'full_name', 'department', 'position', 'employment_status')
+    list_filter = ('employment_status', 'department', 'date_hired')
+    search_fields = ('first_name', 'last_name', 'employee_id', 'department__name', 'employment_status', 'position')
     actions = [export_employees_excel, export_employees_pdf]
 
     fieldsets = (
@@ -235,7 +250,7 @@ class EmployeeAdmin(admin.ModelAdmin):
             'fields': ('email', 'contact_number', 'address'),
         }),
         ('Job Details', {
-            'fields': ('unit', 'position', 'date_hired', 'employment_status'),
+            'fields': ('department', 'position', 'date_hired', 'employment_status'),
         }),
         ('Multiple Document Upload', { # FIX 2: Add multiple_upload to the fieldsets
             'fields': ('multiple_upload',),
@@ -382,7 +397,7 @@ class CompanyDocumentAdmin(admin.ModelAdmin):
             )
 
 # --- CLEANUP AND REGISTRATION ---
-admin.site.register(Unit)     
+admin.site.register(Department )     
 admin.site.site_url = None
 
 # Safe unregister

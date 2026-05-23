@@ -1,7 +1,7 @@
 
 /* Palitan ang kulay ng Header */
 #header {
-    background: #110483!important;
+    background: navy!important;
     /* background: #f5f5f5 !important; */
     color: #fff;
     padding: 15px;
@@ -9,7 +9,6 @@
 
 /* Baguhin ang font sa buong system */
 body {
-   
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
@@ -22,7 +21,7 @@ body {
 
  /* Style the Add button */
 .addlink {
-background-color:#200ae4!important;
+background-color:rgb(37, 37, 206)!important;
 color: white !important;
 padding: 6px 12px;
 border-radius: 6px;
@@ -32,11 +31,12 @@ text-decoration: none !important;
 
 /* Kulay ng mga Links */
 a:link{
-    color: #200ae4;
+    color: rgb(255, 255, 255)!important;
 }
 
+
 a:visited {
-    background-color: #ffe920!important;
+    background-color: navy!important;
     color: #61a5f3!important;
 }
 
@@ -53,20 +53,16 @@ h1 > a {
 }
 /* Breadcrumb links */
 .breadcrumbs a {
-color: #2563eb;
+color: white !important;
 font-weight: 500;
 text-decoration: none;
 }
 
 caption {
-background: #200ae4!important;
+background-color: navy!important;
+color: white !important;
 }
-
-div.breadcrumbs {
-background-color: #ebd50f!important;
-padding: 10px;
-color:#200ae4!important;
-}    
+   
 
 /* Hide right-side filter panel */
 #changelist-filter {
@@ -81,8 +77,8 @@ display: none;
 /* --- LOGIN PAGE STYLES --- */
 /* Ito ang selector para sa Login button */
 .submit-row input[type="submit"] {
-    background-color: #ffe920!important;
-    color:#200ae4!important;
+    background-color: #2079ff!important;
+    color:#fff!important;
     padding: 10px 20px;
     border: none;
     border-radius: 4px;
@@ -95,15 +91,15 @@ display: none;
 /* Kapag tinapat ang mouse (Hover) */
 .login .submit-row input[type="submit"]:hover {
     background-color:#200ae4!important;
-    color: #ffe920!important;
+    color: #fff!important;
 }
 
 /* --- INTERNAL ADMIN BUTTONS (Save buttons) --- */
 
 /* Para pati yung mga "Save" buttons sa loob ay magbago rin */
 .submit-row input.default {
-    background-color:#200ae4 !important;
-    color: #ffe920 !important;
+    background-color:navy !important;
+    color: #fff !important;
 }
 
 /* .submit-row input.default:hover {
@@ -113,7 +109,7 @@ display: none;
 
 
 .module aligned > fieldset h2{
-    background-color:#200ae4 !important;
+    background-color:navy !important;
 }
 
 /* DASHBOARD CARDS */
@@ -144,6 +140,7 @@ h3{
     padding: 10px 20px !important;  /* Binibigyan ng sapat na hinga ang text */
     display: inline-block !important;
     font-weight: bold !important;
+    color: #e74c3c !important;
 }
 
 .original > p {
@@ -153,21 +150,12 @@ h3{
    
 }
 
-/* BACKGROUND PARA SA LOGIN PAGE LANG */
-body.login {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
-     url('../build.jpg') ; /* Siguraduhin na tama ang path */
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    opacity: 0.88;
-    height: auto;
 
+body.login {
+    background-color: #f0f0f0 !important;
 }
 
-
-/* Ayusin ang kulay ng text sa login para mabasa */
+/* text sa login page */
 .login #header, .login .submit-row input {
     border-radius: 4px;
 }
@@ -182,6 +170,7 @@ body.login {
             max-width: 100% !important;
             overflow-x: hidden; /* Iwas overflow sa gilid */
         }
+
     
         /* Alisin ang sidebar sa kanan at gawing full width ang main area */
         #content-related { display: none !important; }
@@ -191,7 +180,6 @@ body.login {
             width: 100% !important;
             margin: 0 !important;
             max-width: 100% !important;
-            h1 {display: none;}
         }
     
         #content-main {

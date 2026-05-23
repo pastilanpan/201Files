@@ -1,6 +1,6 @@
 /* Palitan ang kulay ng Header */
 #header {
-    background: #200ae4!important;
+    background:navy!important;
     /* background: #f5f5f5 !important; */
     color: #fff;
 }
@@ -20,7 +20,7 @@ body {
 /* Kulay ng "Add" button */
 .addlink {
     /* background-color: #27ae60 !important; */
-    background: #200ae4!important;
+    background: navy!important;
     color: #fff !important;
     border-radius: 4px;
     padding: 5px 10px !important;
@@ -28,7 +28,7 @@ body {
 
 /* Kulay ng mga Links */
 a:link, a:visited {
-    color: #2980b9;
+    color: navy!important;
 }
 
 /* Hover effect sa table rows */

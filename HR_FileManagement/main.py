@@ -1,12 +1,13 @@
 import os
 import sys
 import threading
-import webview
-import time # <-- Idagdag ito
+import time
 from waitress import serve
 from django.core.wsgi import get_wsgi_application
+import webview
 
-PROJECT_NAME = 'HR_FileManagement' # Palitan ng pangalan ng project mo
+
+PROJECT_NAME = 'HR_FileManagement' 
 
 def start_server():
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', f'{PROJECT_NAME}.settings')
@@ -23,7 +24,8 @@ if __name__ == '__main__':
     server_thread.start()
 
     # MAGHINTAY NG 3 SECONDS BAGO BUKSAN ANG WINDOW
-    time.sleep(3) 
+    #time.sleep(3) 
 
     webview.create_window('201Files', 'http://127.0.0.1:8000', width=1024, height=768)
-    webview.start()
+    webview.start() 
+      
