@@ -119,7 +119,7 @@ def export_employees_excel(modeladmin, request, queryset):
     ws = wb.active
     ws.title = "Employees"
     
-    ws.append(['No.', 'Employee ID', 'Full Name', 'Unit', 'Position', 'Status', 'Date Hired'])
+    ws.append(['No.', 'Employee ID', 'Full Name', 'Unit', 'Position', 'Status', 'Date Hired', 'Salary'])
     
     for cell in ws[1]:
         cell.font = Font(bold=True)
@@ -127,7 +127,7 @@ def export_employees_excel(modeladmin, request, queryset):
     # GINAMIT ANG `enumerate` PARA MAGKAROON NG NUMBER 1, 2, 3...
     for index, obj in enumerate(queryset, start=1):
         ws.append([index, obj.employee_id, f"{obj.last_name}, {obj.first_name} {obj.middle_name} ", 
-                   str(obj.department), obj.position, obj.employment_status, str(obj.date_hired)])
+                   str(obj.department), obj.position, obj.employment_status, str(obj.date_hired), obj.salary])
                    
     for col in ws.columns:
         max_length = 0
@@ -237,9 +237,9 @@ class DocumentInline(admin.TabularInline):
 class EmployeeAdmin(admin.ModelAdmin):
     form = EmployeeAdminForm  # FIX 1: Link the custom form
     
-    list_display = ('show_photo', 'employee_id', 'full_name', 'department', 'position', 'employment_status')
+    list_display = ('show_photo', 'employee_id', 'full_name', 'department', 'position', 'employment_status', 'salary')
     list_filter = ('employment_status', 'department', 'date_hired')
-    search_fields = ('first_name', 'last_name', 'employee_id', 'department__name', 'employment_status', 'position')
+    search_fields = ('first_name', 'last_name', 'employee_id', 'department__name', 'employment_status', 'position', 'salary')
     actions = [export_employees_excel, export_employees_pdf]
 
     fieldsets = (
@@ -250,7 +250,7 @@ class EmployeeAdmin(admin.ModelAdmin):
             'fields': ('email', 'contact_number', 'address'),
         }),
         ('Job Details', {
-            'fields': ('department', 'position', 'date_hired', 'employment_status'),
+            'fields': ('department', 'position', 'date_hired', 'employment_status', 'salary'),
         }),
         ('Multiple Document Upload', { # FIX 2: Add multiple_upload to the fieldsets
             'fields': ('multiple_upload',),

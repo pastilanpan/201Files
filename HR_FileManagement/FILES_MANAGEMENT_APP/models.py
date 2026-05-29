@@ -42,6 +42,7 @@ class Employee(models.Model):
     position = models.CharField(max_length=100)
     date_hired = models.DateField()
     employment_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Probationary')
+    salary = models.CharField(max_length=20, help_text="Input the employee's salary here. You can use formats like '50000', '50k', or '50,000'.", default="0")
 
     def __str__(self):
         return f"{self.last_name}, {self.first_name}".strip() or "Employee"

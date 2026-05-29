@@ -24,7 +24,7 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 USER_HOME = Path.home()
 
 # 2. Create a hidden folder for your app's data
-APP_DATA_DIR = USER_HOME / '.my_offline_django_app'
+APP_DATA_DIR = USER_HOME / '.201_hr_file_management'
 APP_DATA_DIR.mkdir(exist_ok=True) # Creates the folder if it doesn't exist
 
 # 3. Point the database to this safe folder

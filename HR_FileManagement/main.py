@@ -26,6 +26,6 @@ if __name__ == '__main__':
     # MAGHINTAY NG 3 SECONDS BAGO BUKSAN ANG WINDOW
     #time.sleep(3) 
 
-    webview.create_window('201Files', 'http://127.0.0.1:8000', width=1024, height=768)
+    webview.create_window('201File', 'http://127.0.0.1:8000', width=1024, height=768)
     webview.start() 
       
