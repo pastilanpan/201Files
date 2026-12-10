@@ -33,7 +33,6 @@ The project is also being developed toward an offline Windows desktop applicatio
 | HTML5 | Page structure |
 | CSS3 | Styling |
 | JavaScript | Frontend functionality |
-| Bootstrap 5 | Responsive user interface |
 | PyInstaller | Windows executable packaging |
 | pywebview | Desktop application interface |
 
